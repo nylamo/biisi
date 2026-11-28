@@ -27,5 +27,8 @@
  "notfound": "Sivua ei löytynyt",
  "home": "Takaisin etusivulle",
  "howto_title": "Tee oma päivittäinen biisi",
- "howto_desc": "Ohjeet ja koodi: muuta oma Spotify-kuuntelusi uudeksi tekoälybiisiksi joka päivä."
+ "howto_desc": "Ohjeet ja koodi: muuta oma Spotify-kuuntelusi uudeksi tekoälybiisiksi joka päivä.",
+ "code_title": "Lataa koodi",
+ "code_files": "Koodi on julkaistu MIT-lisenssillä. Alla ovat tärkeimmät tiedostot ja asennusohje.",
+ "latest": "Uusin kappale"
 }

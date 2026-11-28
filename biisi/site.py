@@ -94,7 +94,7 @@ def build(songs):
         latest = songs[0]
         more = "".join(f'<li><a href="biisit/{e(s["slug"])}/"><img src="biisit/{e(s["slug"])}/{e(s["cover"])}" alt="" width="64" height="64">'
                        f'<span>{e(s["title"])}</span><small>{fi_date(s["publish_at"])}</small></a></li>' for s in songs[1:7])
-        body = (f'<p class="lead">{e(COPY["tagline"])}</p><h2 class="today">{e(COPY["today"])}</h2>' + song_block(latest, f"biisit/{latest['slug']}/", "", "h1")
+        body = (f'<p class="lead">{e(COPY["tagline"])}</p><h2 class="today">{e(COPY["today"] if latest["publish_at"][:10] == datetime.now().strftime("%Y-%m-%d") else COPY.get("latest", COPY["today"]))}</h2>' + song_block(latest, f"biisit/{latest['slug']}/", "", "h1")
                 + (f'<section><h2>{e(COPY["earlier"])}</h2><ul class="mini">{more}</ul><p><a href="arkisto/">{e(COPY["all_songs"])} ({len(songs)}) →</a></p></section>' if more else "")
                 + f'<section class="about"><h2>{e(COPY["about_title"])}</h2>' + "".join(f"<p>{e(p)}</p>" for p in COPY["about"]) + "</section>")
     else:
@@ -143,15 +143,23 @@ def build_howto(rel_dir):
         for f in sorted(Path(BUNDLE_DIR).glob("biisi-*.*")):
             if f.suffix in (".gz", ".zip"):
                 shutil.copy2(f, d / "lataa" / f.name); files.append(f.name)
-    content = (HERE / "howto_fi.html").read_text(encoding="utf-8")
+    md = (HERE.parent / "LUEMINUT.md")
+    try:
+        import markdown
+        doc = markdown.markdown(md.read_text(encoding="utf-8"), extensions=["tables", "fenced_code"]) if md.exists() else ""
+    except ImportError:
+        doc = f"<pre>{e(md.read_text(encoding='utf-8'))}</pre>" if md.exists() else ""
+    doc = doc.replace('<a href="README.md">', f'<a href="{e(REPO_URL)}/blob/main/README.md">' if REPO_URL else '<a href="#">')
+    doc = doc.replace('<a href="LUEMINUT.md">', '<a href="#">').replace('<a href="LICENSE">', f'<a href="{e(REPO_URL)}/blob/main/LICENSE">' if REPO_URL else '<a href="#">')
     dl = "".join(f'<li><a href="lataa/{e(f)}" download>{e(f)}</a> ({(d / "lataa" / f).stat().st_size // 1024} kt)</li>' for f in files)
-    repo = f'<li><a href="{e(REPO_URL)}">{e(REPO_URL)}</a> (GitHub)</li>' if REPO_URL else ""
+    repo = f'<li>GitHub: <a href="{e(REPO_URL)}">{e(REPO_URL)}</a></li>' if REPO_URL else ""
     src_root = HERE.parent
     shown = []
-    for rel, title in [(".env.example", ".env.example"), ("docker-compose.yml", "docker-compose.yml"), ("biisi/brief.py", "biisi/brief.py"),
-                       ("biisi/check.py", "biisi/check.py")]:
+    for rel in [".env.example", "docker-compose.yml", "biisi/brief.py", "biisi/lyrics.py", "biisi/check.py", "biisi/pipeline.py"]:
         p = src_root / rel
         if p.exists():
-            shown.append(f'<details><summary><code>{e(title)}</code></summary><pre><code>{e(p.read_text(encoding="utf-8"))}</code></pre></details>')
-    content = content.replace("{{DOWNLOADS}}", f"<ul>{repo}{dl}</ul>" if (dl or repo) else "<p>–</p>").replace("{{FILES}}", "".join(shown))
+            shown.append(f'<details><summary><code>{e(rel)}</code></summary><pre><code>{e(p.read_text(encoding="utf-8"))}</code></pre></details>')
+    content = (f'<h1>{e(COPY["howto_title"])}</h1><p class="lead">{e(COPY["howto_desc"])}</p>'
+               f'<section class="code"><h2>{e(COPY.get("code_title", "Koodi"))}</h2><ul>{repo}{dl}</ul>'
+               f'<p>{e(COPY.get("code_files", ""))}</p>{"".join(shown)}</section><section class="readme">{doc}</section>')
     (d / "index.html").write_text(page(f"{COPY['howto_title']} – {C.SITE_TITLE}", content, "../", COPY["howto_desc"]), encoding="utf-8")
