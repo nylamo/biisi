@@ -1,0 +1,31 @@
+{
+ "tagline": "Joka päivä uusi biisi, joka saa vaikutteensa siitä, mitä olen viime aikoina kuunnellut. Musiikin ja sanat tekevät tekoälymallit.",
+ "nav_archive": "Arkisto",
+ "nav_howto": "Tee oma",
+ "ai_label": "Tekoälyn luoma",
+ "ai_label_long": "Kaikki sivuston biisit ovat tekoälyn luomia: musiikin on tehnyt avoin ACE-Step 1.5 -malli ja sanoitukset kielimalli. Mitään olemassa olevaa kappaletta ei ole kopioitu.",
+ "footer": "Biisejä saa kuunnella ja jakaa vapaasti ei-kaupallisiin tarkoituksiin.",
+ "download_mp3": "Lataa MP3",
+ "lyrics": "Sanoitukset",
+ "tech_details": "Näin biisi syntyi",
+ "style_prompt": "Musiikkimallin tyylikehote",
+ "model": "Malli",
+ "today": "Tämän päivän biisi",
+ "earlier": "Aiemmat biisit",
+ "all_songs": "Kaikki biisit",
+ "about_title": "Mistä on kyse?",
+ "about": [
+  "Joka yö tietokone analysoi viimeisimpiä kuuntelujani ja kirjoittaa lyhyen kuvauksen tyylistä ja tunnelmasta ilman nimiä. Sen perusteella kielimalli kirjoittaa uudet sanoitukset ja musiikkimalli säveltää ja esittää täysin uuden biisin.",
+  "Joka yö luodaan useita versioita. Puheentunnistusmalli analysoi ne, ja aamulla julkaistaan versio, jonka sanat ovat selkeimmät.",
+  "Voit rakentaa samanlaisen itse: ohjeet ja koodi löytyvät Tee oma -sivulta."
+ ],
+ "first_soon": "Ensimmäinen biisi julkaistaan pian.",
+ "archive_title": "Arkisto",
+ "archive_intro": "Kaikki tähän mennessä julkaistut biisit, uusimmat ensin.",
+ "filter_placeholder": "Hae nimellä tai tunnelmalla",
+ "songs_word": "biisiä",
+ "notfound": "Sivua ei löytynyt",
+ "home": "Takaisin etusivulle",
+ "howto_title": "Tee oma päivittäinen biisi",
+ "howto_desc": "Ohjeet ja koodi: muuta oma Spotify-kuuntelusi uudeksi tekoälybiisiksi joka päivä."
+}

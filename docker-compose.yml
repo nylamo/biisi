@@ -1,0 +1,55 @@
+# biisi – one new AI song a day.  Profiles:
+#   docker compose --profile cpu up -d     # any machine, slow: use the turbo model (see .env.example)
+#   docker compose --profile cuda up -d    # Linux + NVIDIA GPU (NVIDIA Container Toolkit required)
+# Apple Silicon: Docker cannot use the Metal GPU – run the pipeline natively (scripts/install-macos.sh)
+# and use only the "web" service here (docker compose up -d web).
+x-biisi: &biisi
+  env_file: .env
+  volumes:
+    - ./data:/data
+    - ./site:/site
+    - models:/models
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  restart: unless-stopped
+
+services:
+  web:
+    image: nginx:1.27-alpine
+    ports: ["${WEB_PORT:-8080}:80"]
+    volumes:
+      - ./site:/usr/share/nginx/site:ro
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+
+  biisi-cpu:
+    <<: *biisi
+    profiles: ["cpu"]
+    build: { context: ., dockerfile: docker/Dockerfile, args: { TORCH_INDEX: "https://download.pytorch.org/whl/cpu" } }
+    image: biisi:cpu
+    environment:
+      ACESTEP_DEVICE: cpu
+
+  biisi-cuda:
+    <<: *biisi
+    profiles: ["cuda"]
+    build: { context: ., dockerfile: docker/Dockerfile, args: { TORCH_INDEX: "https://download.pytorch.org/whl/cu128" } }
+    image: biisi:cuda
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # Optional: Ollama in a container (use when you do not already run Ollama). Set OLLAMA_HOST=http://ollama:11434
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    volumes: ["ollama:/root/.ollama"]
+    restart: unless-stopped
+
+volumes:
+  models:
+  ollama:

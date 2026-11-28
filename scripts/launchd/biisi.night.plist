@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Edit PATH_TO_BIISI, copy to ~/Library/LaunchAgents/ and: launchctl load ~/Library/LaunchAgents/biisi.night.plist -->
+<plist version="1.0"><dict>
+  <key>Label</key><string>biisi.night</string>
+  <key>ProgramArguments</key><array><string>/bin/bash</string><string>PATH_TO_BIISI/scripts/biisi.sh</string><string>night</string></array>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>1</integer><key>Minute</key><integer>0</integer></dict>
+  <key>Nice</key><integer>10</integer><key>LowPriorityIO</key><true/>
+  <key>StandardOutPath</key><string>PATH_TO_BIISI/data/logs/night.out</string>
+  <key>StandardErrorPath</key><string>PATH_TO_BIISI/data/logs/night.err</string>
+</dict></plist>
