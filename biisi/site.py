@@ -123,10 +123,19 @@ def build(songs):
 <rss version="2.0"><channel><title>{e(C.SITE_TITLE)}</title><link>{C.SITE_URL}/</link><description>{e(COPY['tagline'])}</description>
 <language>fi</language>{items}</channel></rss>""", encoding="utf-8")
     (rel_dir / "404.html").write_text(page(COPY["notfound"], f"<h1>{e(COPY['notfound'])}</h1><p><a href='/'>{e(COPY['home'])}</a></p>", "/"), encoding="utf-8")
-    (rel_dir / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {C.SITE_URL}/sitemap.xml\n")
-    urls = [C.SITE_URL + "/", C.SITE_URL + "/arkisto/", C.SITE_URL + "/tee-oma/"] + [f"{C.SITE_URL}/biisit/{s['slug']}/" for s in songs]
-    (rel_dir / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-                                          + "".join(f"<url><loc>{u}</loc></url>" for u in urls) + "</urlset>")
+    (rel_dir / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {C.SITE_URL}/sitemap.xml\n")
+    latest_day = max((s["publish_at"][:10] for s in songs), default=datetime.now().date().isoformat())
+    url_days = [
+        (C.SITE_URL + "/", latest_day),
+        (C.SITE_URL + "/arkisto/", latest_day),
+        (C.SITE_URL + "/tee-oma/", latest_day),
+    ] + [(f"{C.SITE_URL}/biisit/{s['slug']}/", s["publish_at"][:10]) for s in songs]
+    (rel_dir / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in url_days)
+        + "</urlset>\n"
+    )
     (rel_dir / "build.json").write_text(json.dumps({"built": datetime.now().isoformat(timespec="seconds"), "songs": len(songs)}))
     cur = C.SITE / "current"; tmp = C.SITE / "current.new"
     if tmp.is_symlink(): tmp.unlink()
